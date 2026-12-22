@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SILIGU (Sistem Informasi Laporan Inval Guru) | MIN 3 Tangsel</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animasi halus untuk transisi antar tampilan dan toast */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        /* Animasi mengambang halus untuk maskot sekolah */
+        @keyframes floatSoft {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float {
+            animation: floatSoft 3.8s ease-in-out infinite;
+        }
+        /* Custom scrollbar tipis bernuansa biru muda */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0f9ff;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #bae6fd;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8;
+        }
+    </style>
+</head>
+<body class="bg-sky-50 text-slate-800 font-sans min-h-screen antialiased selection:bg-sky-200 selection:text-sky-900">
+
+    <!-- ========================================================= -->
+    <!-- TOAST NOTIFICATION CONTAINER                              -->
+    <!-- ========================================================= -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ========================================================= -->
+    <!-- CUSTOM MODAL KONFIRMASI / DETAIL                          -->
+    <!-- ========================================================= -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-sky-100 max-w-md w-full p-6 animate-fade-in">
+            <div class="flex items-start gap-3">
+                <div id="modal-icon-wrapper" class="p-2.5 rounded-xl bg-sky-100 text-sky-600 shrink-0">
+                    <!-- Icon injected via JS -->
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h3 id="modal-title" class="text-base font-bold text-slate-800 leading-snug">Konfirmasi</h3>
+                    <p id="modal-message" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+                </div>
+            </div>
+            <div id="modal-extra-content" class="mt-4 hidden"></div>
+            <div class="mt-6 flex justify-end gap-2.5">
+                <button id="modal-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                    Batal
+                </button>
+                <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-sky-500 hover:bg-sky-600 shadow-sm shadow-sky-200 transition cursor-pointer">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HALAMAN LOGIN (GERBANG KEAMANAN)                          -->
+    <!-- ========================================================= -->
+    <section id="login-view" class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-sky-100 via-sky-50 to-white">
+        <div class="w-full max-w-md">
+            <!-- Header Identitas Madrasah -->
+            <div class="text-center mb-6 animate-fade-in">
+                <div class="relative inline-flex items-center justify-center mb-3 animate-float">
+                    <!-- Efek cahaya lembut di belakang maskot -->
+                    <div class="absolute -inset-2 rounded-full bg-gradient-to-br from-sky-200/80 via-sky-100/60 to-white blur-md"></div>
+                    <!-- Bingkai Maskot / Ikon Sekolah -->
+                    <div class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-white border-2 border-sky-200 ring-4 ring-sky-100/80 shadow-lg shadow-sky-200/70 overflow-hidden flex items-center justify-center p-1">
+                        <!-- Gambar Maskot yang Diunggah (Otomatis beralih ke SVG jika file lokal belum berada di folder yang sama) -->
+                        <img src="image_98f725d3.jpg" alt="Ikon Siswa MIN 3 Tangsel"
+                            class="w-full h-full object-contain"
+                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('block');">
+                        <!-- Cadangan Ilustrasi SVG Siswa Madrasah MIN 3 Tangsel -->
+                        <svg class="hidden w-full h-full" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Siswa MIN 3 Tangsel">
+                            <defs>
+                                <radialGradient id="mascot-bg-login" cx="50%" cy="40%" r="60%">
+                                    <stop offset="0%" stop-color="#f0f9ff"/>
+                                    <stop offset="100%" stop-color="#e0f2fe"/>
+                                </radialGradient>
+                                <pattern id="batik-pattern-login" width="12" height="12" patternUnits="userSpaceOnUse">
+                                    <rect width="12" height="12" fill="#38bdf8"/>
+                                    <path d="M6 1 L11 6 L6 11 L1 6 Z" fill="none" stroke="#bae6fd" stroke-width="1"/>
+                                    <circle cx="6" cy="6" r="1.1" fill="#e0f2fe"/>
+                                </pattern>
+                            </defs>
+                            <!-- Latar lembut & aksen bintang -->
+                            <circle cx="90" cy="90" r="86" fill="url(#mascot-bg-login)"/>
+                            <path d="M22 32 L24 38 L30 40 L24 42 L22 48 L20 42 L14 40 L20 38 Z" fill="#7dd3fc" opacity="0.8"/>
+                            <path d="M158 26 L159.5 30 L164 31.5 L159.5 33 L158 37 L156.5 33 L152 31.5 L156.5 30 Z" fill="#38bdf8" opacity="0.7"/>
+                            <!-- Siswa Putra (Kiri) -->
+                            <ellipse cx="56" cy="162" rx="22" ry="4" fill="#bae6fd"/>
+                            <path d="M40 128 L72 128 L74 156 L58 156 L56 142 L54 156 L38 156 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+                            <rect x="37" y="155" width="16" height="8" rx="4" fill="#1e293b"/>
+                            <path d="M38 160 H52" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                            <rect x="59" y="155" width="16" height="8" rx="4" fill="#1e293b"/>
+                            <path d="M60 160 H74" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                            <rect x="40" y="125" width="32" height="4.5" rx="1.5" fill="#334155"/>
+                            <rect x="52" y="124.5" width="8" height="5.5" rx="1" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>
+                            <path d="M37 101 Q25 93 20 79 L28 76 Q33 88 41 94 Z" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+                            <circle cx="22" cy="74" r="6" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8"/>
+                            <path d="M17 70 L16 64 M21 68 L21 62 M25 69 L27 63" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M74 96 L81 119 L74 122 L68 100 Z" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+                            <circle cx="77" cy="123" r="4.5" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8"/>
+                            <path d="M37 91 Q56 86 75 91 L76 126 L36 126 Z" fill="url(#batik-pattern-login)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+                            <path d="M39 91 L28 97 L34 109 L41 103 Z" fill="url(#batik-pattern-login)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M73 91 L82 103 L74 109 L69 100 Z" fill="url(#batik-pattern-login)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M46 89 L56 98 L50 100 L44 91 Z M66 89 L56 98 L62 100 L68 91 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M48 91 L56 108 L64 91" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="51.5" y="108" width="9" height="12" rx="1.8" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+                            <rect x="53.5" y="110.5" width="5" height="4" rx="0.6" fill="#bae6fd"/>
+                            <line x1="53.5" y1="116.5" x2="58.5" y2="116.5" stroke="#94a3b8" stroke-width="1.2"/>
+                            <circle cx="67.5" cy="105" r="3.6" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
+                            <circle cx="67.5" cy="105" r="1.5" fill="#0ea5e9"/>
+                            <circle cx="32" cy="67" r="5" fill="#fde2cc" stroke="#1e293b" stroke-width="2"/>
+                            <circle cx="80" cy="67" r="5" fill="#fde2cc" stroke="#1e293b" stroke-width="2"/>
+                            <rect x="33" y="42" width="46" height="45" rx="21" fill="#fde2cc" stroke="#1e293b" stroke-width="2.2"/>
+                            <path d="M33 56 Q34 45 56 44 Q78 45 79 56 Q72 49 62 54 Q52 48 42 54 Q36 51 33 56 Z" fill="#3e2723"/>
+                            <path d="M31 53 Q31 32 56 30 Q81 32 81 53 Q56 47 31 53 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                            <path d="M39 39 Q56 35 73 39" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+                            <ellipse cx="42" cy="73" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.35"/>
+                            <ellipse cx="70" cy="73" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.35"/>
+                            <ellipse cx="46" cy="64" rx="4.6" ry="5.4" fill="#2d1b14"/>
+                            <circle cx="44.3" cy="61.8" r="1.8" fill="#ffffff"/>
+                            <circle cx="47.5" cy="66.2" r="0.9" fill="#ffffff"/>
+                            <ellipse cx="66" cy="64" rx="4.6" ry="5.4" fill="#2d1b14"/>
+                            <circle cx="64.3" cy="61.8" r="1.8" fill="#ffffff"/>
+                            <circle cx="67.5" cy="66.2" r="0.9" fill="#ffffff"/>
+                            <path d="M41 55 Q46 52.5 50 55 M62 55 Q66 52.5 71 55" fill="none" stroke="#2d1b14" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M49 74 Q56 83 63 74 Z" fill="#9f1239" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+                            <path d="M52 78.5 Q56 81.5 60 78.5 Q56 76 52 78.5 Z" fill="#fb7185"/>
+                            <!-- Siswi Putri (Kanan) -->
+                            <ellipse cx="124" cy="162" rx="23" ry="4" fill="#bae6fd"/>
+                            <path d="M107 125 L141 125 L146 156 L102 156 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+                            <path d="M115 128 L113 155 M133 128 L135 155" stroke="#e2e8f0" stroke-width="1.6"/>
+                            <rect x="105" y="155" width="16" height="8" rx="4" fill="#1e293b"/>
+                            <path d="M106 160 H120" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                            <rect x="127" y="155" width="16" height="8" rx="4" fill="#1e293b"/>
+                            <path d="M128 160 H142" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M104 97 L96 121 L103 123 L110 100 Z" fill="url(#batik-pattern-login)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                            <circle cx="99" cy="124" r="4.5" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8"/>
+                            <path d="M142 97 L157 82 L162 88 L146 104 Z" fill="url(#batik-pattern-login)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                            <circle cx="160" cy="79" r="5.8" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8"/>
+                            <path d="M156 75 L155 69 M160 73 L160 67 M164 74 L166 68" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M104 91 Q124 87 144 91 L147 128 L101 128 Z" fill="url(#batik-pattern-login)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+                            <rect x="121.5" y="92" width="5" height="36" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+                            <path d="M116 92 L124 108 L132 92" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="119.5" y="108" width="9" height="12" rx="1.8" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+                            <rect x="121.5" y="110.5" width="5" height="4" rx="0.6" fill="#bae6fd"/>
+                            <line x1="121.5" y1="116.5" x2="126.5" y2="116.5" stroke="#94a3b8" stroke-width="1.2"/>
+                            <circle cx="135.5" cy="105" r="3.6" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
+                            <circle cx="135.5" cy="105" r="1.5" fill="#0ea5e9"/>
+                            <path d="M96 74 Q94 31 124 30 Q154 31 152 74 Q151 98 124 102 Q97 98 96 74 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+                            <path d="M101 87 Q124 98 147 87" fill="none" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round"/>
+                            <ellipse cx="124" cy="64" rx="20.5" ry="21.5" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8"/>
+                            <path d="M106 54 Q124 44 142 54 Q124 48 106 54 Z" fill="#f1f5f9"/>
+                            <ellipse cx="111" cy="72" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.38"/>
+                            <ellipse cx="137" cy="72" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.38"/>
+                            <ellipse cx="115" cy="64" rx="4.6" ry="5.2" fill="#2d1b14"/>
+                            <path d="M110.5 60.5 L108.5 59 M119.5 60.5 L121 59.5" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/>
+                            <circle cx="113.5" cy="62" r="1.8" fill="#ffffff"/>
+                            <circle cx="116.5" cy="66" r="0.9" fill="#ffffff"/>
+                            <ellipse cx="133" cy="64" rx="4.6" ry="5.2" fill="#2d1b14"/>
+                            <path d="M128.5 60.5 L127 59.5 M137.5 60.5 L139.5 59" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/>
+                            <circle cx="131.5" cy="62" r="1.8" fill="#ffffff"/>
+                            <circle cx="134.5" cy="66" r="0.9" fill="#ffffff"/>
+                            <path d="M110 55.5 Q115 53 119 55.5 M129 55.5 Q133 53 138 55.5" fill="none" stroke="#2d1b14" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M117 74 Q124 82 131 74 Z" fill="#9f1239" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+                            <path d="M120 78 Q124 80.5 128 78 Q124 75.5 120 78 Z" fill="#fb7185"/>
+                        </svg>
+                    </div>
+                    <!-- Lencana Ikon Gedung Sekolah -->
+                    <span title="MIN 3 Tangsel" class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 text-white border-2 border-white shadow-md flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v2H4v-2L12 3zm-6 8.5v7m4-7v7m4-7v7m4-7v7M3 20.5h18"/>
+                        </svg>
+                    </span>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-800 tracking-tight">SILIGU</h1>
+                <p class="text-sm text-sky-700 font-medium mt-0.5">Sistem Informasi Laporan Inval Guru</p>
+                <div class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-sky-100/80 border border-sky-200/70 text-[11px] font-semibold text-sky-800">
+                    <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 9l10 6 10-6-10-6zM2 15l10 6 10-6"/>
+                    </svg>
+                    MIN 3 Kota Tangerang Selatan
+                </div>
+            </div>
+
+            <!-- Kartu Form Login -->
+            <div class="bg-white rounded-3xl shadow-xl shadow-sky-200/60 border border-sky-100 p-6 sm:p-8 animate-fade-in">
+                <div class="flex items-center gap-2.5 mb-5 pb-4 border-b border-sky-50">
+                    <div class="p-2 rounded-xl bg-sky-100 text-sky-600 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800 leading-tight">Masuk ke Akun Anda</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Gunakan User ID &amp; Password dari Admin website.</p>
+                    </div>
+                </div>
+
+                <!-- Kotak Pesan Error Login -->
+                <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
+                    <svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="login-error-text"></span>
+                </div>
+
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label for="login-userid" class="block text-xs font-semibold text-slate-700 mb-1.5">User ID</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sky-500 pointer-events-none">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                            </span>
+                            <input type="text" id="login-userid" required autocomplete="username" placeholder="Masukkan User ID Anda"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-sky-200 bg-sky-50/40 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sky-500 pointer-events-none">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c1.1 0 2 .9 2 2v3H10v-3c0-1.1.9-2 2-2zm6 2V9a6 6 0 10-12 0v4" />
+                                </svg>
+                            </span>
+                            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan Password Anda"
+                                class="w-full pl-10 pr-11 py-3 rounded-xl border border-sky-200 bg-sky-50/40 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
+                            <button type="button" id="toggle-password-btn" aria-label="Tampilkan atau sembunyikan password" title="Tampilkan / Sembunyikan Password"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-sky-600 transition cursor-pointer">
+                                <svg id="eye-open-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <svg id="eye-closed-icon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white font-semibold text-sm shadow-md shadow-sky-200 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Masuk Sekarang</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </form>
+
+                <!-- Catatan Bantuan Akses -->
+                <div class="mt-5 pt-4 border-t border-sky-100">
+                    <p class="text-[11px] text-slate-400 text-center">
+                        Belum punya akses? Hubungi Admin Kurikulum / TU MIN 3 Tangsel.
+                    </p>
+                </div>
+            </div>
+
+            <p class="text-center text-xs text-slate-400 mt-6">
+                &copy; 2026 SILIGU MIN 3 Tangsel. Hak Cipta Dilindungi.
+            </p>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- HALAMAN DASHBOARD UTAMA (SETELAH LOGIN)                   -->
+    <!-- ========================================================= -->
+    <div id="app-view" class="hidden min-h-screen flex flex-col">
+        
+        <!-- Top Navigation Bar -->
+        <header class="bg-white/90 backdrop-blur-md border-b border-sky-100 sticky top-0 z-30">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                <!-- Logo & Judul -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-white border border-sky-200 ring-2 ring-sky-50 flex items-center justify-center shadow-sm shadow-sky-200/60 overflow-hidden shrink-0 p-0.5">
+                        <img src="image_98f725d3.jpg" alt="Logo MIN 3 Tangsel"
+                            class="w-full h-full object-contain"
+                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('block');">
+                        <!-- Cadangan Ikon Sekolah / Madrasah -->
+                        <svg class="hidden w-8 h-8" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ikon Sekolah MIN 3 Tangsel">
+                            <rect width="40" height="40" rx="10" fill="#e0f2fe"/>
+                            <path d="M20 7 L33 14.5 V17 H7 V14.5 Z" fill="#0ea5e9"/>
+                            <path d="M20 5 L22.5 8 H17.5 Z" fill="#0284c7"/>
+                            <rect x="9.5" y="17" width="21" height="14" rx="1.5" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+                            <path d="M17 31 V24.5 C17 22.8 23 22.8 23 24.5 V31 Z" fill="#38bdf8"/>
+                            <circle cx="20" cy="13" r="1.8" fill="#ffffff"/>
+                            <rect x="6" y="31" width="28" height="3" rx="1.5" fill="#0284c7"/>
+                        </svg>
+                    </div>
+                    <div class="truncate">
+                        <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight truncate">SILIGU</h1>
+                        <p class="text-[11px] text-sky-600 font-medium truncate">Sistem Informasi Laporan Inval Guru &bull; MIN 3 Tangsel</p>
+                    </div>
+                </div>
+
+                <!-- Info Profil User & Tombol Logout -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="text-right hidden sm:block">
+                        <p id="nav-user-name" class="text-sm font-semibold text-slate-800 leading-tight">-</p>
+                        <span id="nav-user-role" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 mt-0.5">-</span>
+                    </div>
+                    <button id="logout-btn" title="Keluar"
+                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-100 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        <span class="hidden sm:inline">Keluar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bar Navigasi Tab (Responsif & Mudah di-Tap di HP) -->
+            <div class="bg-sky-50/70 border-t border-sky-100">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-2 overflow-x-auto py-2 no-scrollbar">
+                    <button onclick="switchTab('jadwal')" id="tab-btn-jadwal"
+                        class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        Jadwal Inval
+                    </button>
+
+                    <button onclick="switchTab('ajukan')" id="tab-btn-ajukan"
+                        class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Ajukan Inval
+                    </button>
+
+                    <button onclick="switchTab('rekap')" id="tab-btn-rekap"
+                        class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Rekap Inval
+                    </button>
+
+                    <!-- Tab Khusus Admin -->
+                    <button onclick="switchTab('admin-users')" id="tab-btn-admin-users"
+                        class="tab-btn hidden flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        Kelola Akun Guru
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Konten Utama -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+            
+            <!-- Banner Sapaan Singkat -->
+            <div class="relative overflow-hidden bg-gradient-to-r from-sky-500 via-sky-500 to-sky-400 rounded-2xl p-5 sm:p-6 text-white shadow-md shadow-sky-200/70 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <!-- Aksen dekorasi lembut di sudut kanan banner -->
+                <div class="absolute -right-8 -top-10 w-36 h-36 rounded-full bg-white/10 pointer-events-none"></div>
+                <div class="absolute right-20 -bottom-12 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
+
+                <div class="relative flex items-center gap-3.5 sm:gap-4 min-w-0">
+                    <!-- Maskot Sekolah di Banner -->
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-2 border-sky-100 shadow-md flex items-center justify-center p-1 shrink-0 overflow-hidden">
+                        <img src="image_98f725d3.jpg" alt="Siswa MIN 3 Tangsel"
+                            class="w-full h-full object-contain"
+                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('block');">
+                        <svg class="hidden w-full h-full" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Siswa MIN 3 Tangsel">
+                            <defs>
+                                <radialGradient id="mascot-bg-banner" cx="50%" cy="40%" r="60%">
+                                    <stop offset="0%" stop-color="#f0f9ff"/>
+                                    <stop offset="100%" stop-color="#e0f2fe"/>
+                                </radialGradient>
+                                <pattern id="batik-pattern-banner" width="12" height="12" patternUnits="userSpaceOnUse">
+                                    <rect width="12" height="12" fill="#38bdf8"/>
+                                    <path d="M6 1 L11 6 L6 11 L1 6 Z" fill="none" stroke="#bae6fd" stroke-width="1"/>
+                                    <circle cx="6" cy="6" r="1.1" fill="#e0f2fe"/>
+                                </pattern>
+                            </defs>
+                            <circle cx="90" cy="90" r="86" fill="url(#mascot-bg-banner)"/>
+                            <!-- Siswa Putra (Kiri) -->
+                            <ellipse cx="56" cy="162" rx="22" ry="4" fill="#bae6fd"/>
+                            <path d="M40 128 L72 128 L74 156 L58 156 L56 142 L54 156 L38 156 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+                            <rect x="37" y="155" width="16" height="8" rx="4" fill="#1e293b"/>
+                            <path d="M38 160 H52" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                            <rect x="59" y="155" width="16" height="8" rx="4" fill="#1e293b"/>
+                            <path d="M60 160 H74" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                            <rect x="40" y="125" width="32" height="4.5" rx="1.5" fill="#334155"/>
+                            <rect x="52" y="124.5" width="8" height="5.5" rx="1" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>
+                            <path d="M37 101 Q25 93 20 79 L28 76 Q33 88 41 94 Z" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+                            <circle cx="22" cy="74" r="6" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8"/>
+                            <path d="M17 70 L16 64 M21 68 L21 62 M25 69 L27 63" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M74 96 L81 119 L74 122 L68 100 Z" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+                            <circle cx="77" cy="123" r="4.5" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8"/>
+                            <path d="M37 91 Q56 86 75 91 L76 126 L36 126 Z" fill="url(#batik-pattern-banner)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+                            <path d="M39 91 L28 97 L34 109 L41 103 Z" fill="url(#batik-pattern-banner)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M73 91 L82 103 L74 109 L69 100 Z" fill="url(#batik-pattern-banner)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M46 89 L56 98 L50 100 L44 91 Z M66 89 L56 98 L62 100 L68 91 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M48 91 L56 108 L64 91" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="51.5" y="108" width="9" height="12" rx="1.8" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+                            <rect x="53.5" y="110.5" width="5" height="4" rx="0.6" fill="#bae6fd"/>
+                            <circle cx="67.5" cy="105" r="3.6" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
+                            <circle cx="67.5" cy="105" r="1.5" fill="#0ea5e9"/>
+                            <circle cx="32" cy="67" r="5" fill="#fde2cc" stroke="#1e293b" stroke-width="2"/>
+                            <circle cx="80" cy="67" r="5" fill="#fde2cc" stroke="#1e293b" stroke-width="2"/>
+                            <rect x="33" y="42" width="46" height="45" rx="21" fill="#fde2cc" stroke="#1e293b" stroke-width="2.2"/>
+                            <path d="M33 56 Q34 45 56 44 Q78 45 79 56 Q72 49 62 54 Q52 48 42 54 Q36 51 33 56 Z" fill="#3e2723"/>
+                            <path d="M31 53 Q31 32 56 30 Q81 32 81 53 Q56 47 31 53 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                            <ellipse cx="42" cy="73" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.35"/>
+                            <ellipse cx="70" cy="73" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.35"/>
+                            <ellipse cx="46" cy="64" rx="4.6" ry="5.4" fill="#2d1b14"/>
+                            <circle cx="44.3" cy="61.8" r="1.8" fill="#ffffff"/>
+                            <ellipse cx="66" cy="64" rx="4.6" ry="5.4" fill="#2d1b14"/>
+                            <circle cx="64.3" cy="61.8" r="1.8" fill="#ffffff"/>
+                            <path d="M41 55 Q46 52.5 50 55 M62 55 Q66 52.5 71 55" fill="none" stroke="#2d1b14" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M49 74 Q56 83 63 74 Z" fill="#9f1239" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+                            <path d="M52 78.5 Q56 81.5 60 78.5 Q56 76 52 78.5 Z" fill="#fb7185"/>
+                            <!-- Siswi Putri (Kanan) -->
+                            <ellipse cx="124" cy="162" rx="23" ry="4" fill="#bae6fd"/>
+                            <path d="M107 125 L141 125 L146 156 L102 156 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+                            <rect x="105" y="155" width="16" height="8" rx="4" fill="#1e293b"/>
+                            <path d="M106 160 H120" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                            <rect x="127" y="155" width="16" height="8" rx="4" fill="#1e293b"/>
+                            <path d="M128 160 H142" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M104 97 L96 121 L103 123 L110 100 Z" fill="url(#batik-pattern-banner)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                            <circle cx="99" cy="124" r="4.5" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8"/>
+                            <path d="M142 97 L157 82 L162 88 L146 104 Z" fill="url(#batik-pattern-banner)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                            <circle cx="160" cy="79" r="5.8" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8"/>
+                            <path d="M156 75 L155 69 M160 73 L160 67 M164 74 L166 68" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M104 91 Q124 87 144 91 L147 128 L101 128 Z" fill="url(#batik-pattern-banner)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+                            <rect x="121.5" y="92" width="5" height="36" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+                            <path d="M116 92 L124 108 L132 92" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="119.5" y="108" width="9" height="12" rx="1.8" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+                            <rect x="121.5" y="110.5" width="5" height="4" rx="0.6" fill="#bae6fd"/>
+                            <circle cx="135.5" cy="105" r="3.6" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
+                            <circle cx="135.5" cy="105" r="1.5" fill="#0ea5e9"/>
+                            <path d="M96 74 Q94 31 124 30 Q154 31 152 74 Q151 98 124 102 Q97 98 96 74 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+                            <ellipse cx="124" cy="64" rx="20.5" ry="21.5" fill="#fde2cc" stroke="#1e293b" stroke-width="1.8"/>
+                            <ellipse cx="111" cy="72" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.38"/>
+                            <ellipse cx="137" cy="72" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.38"/>
+                            <ellipse cx="115" cy="64" rx="4.6" ry="5.2" fill="#2d1b14"/>
+                            <circle cx="113.5" cy="62" r="1.8" fill="#ffffff"/>
+                            <ellipse cx="133" cy="64" rx="4.6" ry="5.2" fill="#2d1b14"/>
+                            <circle cx="131.5" cy="62" r="1.8" fill="#ffffff"/>
+                            <path d="M110 55.5 Q115 53 119 55.5 M129 55.5 Q133 53 138 55.5" fill="none" stroke="#2d1b14" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M117 74 Q124 82 131 74 Z" fill="#9f1239" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+                            <path d="M120 78 Q124 80.5 128 78 Q124 75.5 120 78 Z" fill="#fb7185"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sky-100 text-xs font-medium" id="current-date-display">Selasa, 22 Desember 2026</p>
+                        <h2 class="text-base sm:text-xl font-bold mt-0.5 truncate">Assalamu'alaikum, <span id="banner-user-name">Guru</span></h2>
+                        <p class="text-xs sm:text-sm text-sky-50 mt-1" id="banner-user-subtitle">Selamat bertugas di MIN 3 Kota Tangerang Selatan.</p>
+                    </div>
+                </div>
+                <button onclick="switchTab('ajukan')"
+                    class="relative self-start sm:self-center px-4 py-2.5 rounded-xl bg-white text-sky-600 font-semibold text-xs sm:text-sm shadow-sm hover:bg-sky-50 transition flex items-center gap-2 cursor-pointer shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Buat Pengajuan Inval
+                </button>
+            </div>
+
+            <!-- ===================================================== -->
+            <!-- TAB 1: JADWAL INVAL                                   -->
+            <!-- ===================================================== -->
+            <section id="tab-content-jadwal" class="tab-content space-y-6 animate-fade-in">
+                
+                <!-- Kartu Statistik Ringkas -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white rounded-2xl p-4 border border-sky-100 shadow-xs">
+                        <p class="text-xs font-medium text-slate-500">Total Jadwal Inval</p>
+                        <p id="stat-total" class="text-2xl font-bold text-slate-800 mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-amber-100 shadow-xs">
+                        <p class="text-xs font-medium text-amber-600">Menunggu Pengganti</p>
+                        <p id="stat-menunggu" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-sky-200 shadow-xs">
+                        <p class="text-xs font-medium text-sky-600">Sudah Terisi</p>
+                        <p id="stat-terisi" class="text-2xl font-bold text-sky-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-xs">
+                        <p class="text-xs font-medium text-emerald-600">Selesai Dilaksanakan</p>
+                        <p id="stat-selesai" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Bar Filter & Pencarian -->
+                <div class="bg-white rounded-2xl p-4 border border-sky-100 shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                    <div class="flex flex-wrap gap-2" id="filter-buttons">
+                        <button onclick="setFilterStatus('Semua')" data-filter="Semua" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Semua</button>
+                        <button onclick="setFilterStatus('Menunggu Pengganti')" data-filter="Menunggu Pengganti" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Menunggu Pengganti</button>
+                        <button onclick="setFilterStatus('Terisi')" data-filter="Terisi" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Terisi</button>
+                        <button onclick="setFilterStatus('Selesai')" data-filter="Selesai" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Selesai</button>
+                    </div>
+                    <div class="relative w-full md:w-64">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </span>
+                        <input type="text" id="search-inval" placeholder="Cari kelas, mapel, guru..."
+                            class="w-full pl-9 pr-3 py-2 rounded-xl border border-sky-200 bg-sky-50/40 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
+                    </div>
+                </div>
+
+                <!-- Daftar Kartu Inval -->
+                <div id="inval-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Diisi secara dinamis oleh JavaScript -->
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- TAB 2: FORM AJUKAN INVAL                              -->
+            <!-- ===================================================== -->
+            <section id="tab-content-ajukan" class="tab-content hidden animate-fade-in">
+                <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-sky-100 shadow-xs p-5 sm:p-7">
+                    <div class="mb-6 pb-4 border-b border-sky-50">
+                        <h3 class="text-lg font-bold text-slate-800">Formulir Pengajuan Inval Guru</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Isi jadwal kelas dan tugas yang perlu diberikan agar guru pengganti dapat mengajar dengan lancar.</p>
+                    </div>
+
+                    <form id="ajukan-inval-form" class="space-y-4">
+                        <!-- Input Manual Nama Guru yang Berhalangan -->
+                        <div>
+                            <label for="inval-guru-asli" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Guru yang Berhalangan</label>
+                            <input type="text" id="inval-guru-asli" required placeholder="Tulis nama guru yang berhalangan hadir"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="inval-tanggal" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal</label>
+                                <input type="date" id="inval-tanggal" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                            </div>
+                            <div>
+                                <label for="inval-jam" class="block text-xs font-semibold text-slate-700 mb-1.5">Jam Pelajaran</label>
+                                <input type="text" id="inval-jam" required placeholder="Contoh: Jam ke 1 - 2 (07.30 - 08.40)"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="inval-kelas" class="block text-xs font-semibold text-slate-700 mb-1.5">Kelas</label>
+                                <input type="text" id="inval-kelas" required placeholder="Contoh: Kelas 4A / 5B"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                            </div>
+                            <div>
+                                <label for="inval-mapel" class="block text-xs font-semibold text-slate-700 mb-1.5">Mata Pelajaran</label>
+                                <input type="text" id="inval-mapel" required placeholder="Contoh: Matematika / Fiqih / Tematik"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="inval-alasan" class="block text-xs font-semibold text-slate-700 mb-1.5">Alasan Ketidakhadiran</label>
+                            <select id="inval-alasan" required
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                                <option value="Sakit">Sakit</option>
+                                <option value="Izin Keperluan Keluarga">Izin Keperluan Keluarga</option>
+                                <option value="Dinas Luar / Pelatihan">Dinas Luar / Pelatihan (KKG/Diklat)</option>
+                                <option value="Cuti">Cuti</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="inval-tugas" class="block text-xs font-semibold text-slate-700 mb-1.5">Materi / Tugas untuk Siswa</label>
+                            <textarea id="inval-tugas" rows="3" required placeholder="Tuliskan instruksi halaman buku paket, LKS, atau latihan soal untuk siswa..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400"></textarea>
+                        </div>
+
+                        <div class="pt-2 flex justify-end gap-3">
+                            <button type="button" onclick="switchTab('jadwal')"
+                                class="px-5 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                                Batal
+                            </button>
+                            <button type="submit"
+                                class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-sky-500 hover:bg-sky-600 shadow-sm shadow-sky-200 transition cursor-pointer">
+                                Kirim Pengajuan Inval
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- TAB 3: REKAPITULASI INVAL                             -->
+            <!-- ===================================================== -->
+            <section id="tab-content-rekap" class="tab-content hidden animate-fade-in">
+                <div class="bg-white rounded-2xl border border-sky-100 shadow-xs overflow-hidden">
+                    <div class="p-5 sm:p-6 border-b border-sky-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Rekapitulasi Guru Pengganti (Inval)</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan jumlah tugas inval yang telah diambil oleh masing-masing guru.</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-sky-50/80 text-sky-800 text-xs uppercase tracking-wider">
+                                    <th class="py-3.5 px-5 font-semibold">No</th>
+                                    <th class="py-3.5 px-5 font-semibold">Nama Guru Pengganti</th>
+                                    <th class="py-3.5 px-5 font-semibold">Jabatan / Mapel</th>
+                                    <th class="py-3.5 px-5 font-semibold text-center">Sedang Berjalan</th>
+                                    <th class="py-3.5 px-5 font-semibold text-center">Selesai</th>
+                                    <th class="py-3.5 px-5 font-semibold text-center">Total Inval</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rekap-table-body" class="divide-y divide-sky-50 text-sm">
+                                <!-- Diisi via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- TAB 4: KELOLA AKUN GURU (KHUSUS ADMIN)                -->
+            <!-- ===================================================== -->
+            <section id="tab-content-admin-users" class="tab-content hidden animate-fade-in space-y-6">
+                
+                <!-- Form Tambah Akun Guru Baru -->
+                <div class="bg-white rounded-2xl border border-sky-100 shadow-xs p-5 sm:p-6">
+                    <div class="flex items-center gap-2.5 mb-5 pb-3 border-b border-sky-50">
+                        <div class="p-2 rounded-xl bg-sky-100 text-sky-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-800">Buat Akun Guru Baru</h3>
+                            <p class="text-xs text-slate-500">Buat User ID dan Password untuk diberikan kepada guru MIN 3 Kota Tangerang Selatan.</p>
+                        </div>
+                    </div>
+
+                    <form id="create-user-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                        <div>
+                            <label for="new-user-name" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap & Gelar</label>
+                            <input type="text" id="new-user-name" required placeholder="Contoh: Budi Santoso, S.Pd"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                        </div>
+                        <div>
+                            <label for="new-user-mapel" class="block text-xs font-semibold text-slate-700 mb-1.5">Wali Kelas / Mapel</label>
+                            <input type="text" id="new-user-mapel" required placeholder="Contoh: Wali Kelas 4A"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                        </div>
+                        <div>
+                            <label for="new-user-id" class="block text-xs font-semibold text-slate-700 mb-1.5">User ID (Login)</label>
+                            <input type="text" id="new-user-id" required placeholder="Contoh: guru05"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                        </div>
+                        <div>
+                            <label for="new-user-pass" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                            <div class="flex gap-1.5">
+                                <input type="text" id="new-user-pass" required placeholder="Ketik / Acak"
+                                    class="w-full px-3 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                                <button type="button" onclick="generateRandomPassword()" title="Buat Password Acak"
+                                    class="px-3 py-2.5 rounded-xl bg-sky-100 text-sky-700 hover:bg-sky-200 text-xs font-semibold transition cursor-pointer shrink-0">
+                                    Acak
+                                </button>
+                            </div>
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+                            <button type="submit"
+                                class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold shadow-sm shadow-sky-200 transition cursor-pointer">
+                                + Simpan & Buat Akun Guru
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Daftar Akun Terdaftar -->
+                <div class="bg-white rounded-2xl border border-sky-100 shadow-xs overflow-hidden">
+                    <div class="p-5 sm:p-6 border-b border-sky-50">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-800">Daftar Akun Guru & Akses Keamanan</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Klik tombol <strong>Salin Akses</strong> untuk membagikan User ID & Password ke guru yang bersangkutan.</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-sky-50/80 text-sky-800 text-xs uppercase tracking-wider">
+                                    <th class="py-3.5 px-5 font-semibold">Nama & Mapel</th>
+                                    <th class="py-3.5 px-5 font-semibold">User ID</th>
+                                    <th class="py-3.5 px-5 font-semibold">Password</th>
+                                    <th class="py-3.5 px-5 font-semibold">Peran</th>
+                                    <th class="py-3.5 px-5 font-semibold text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-table-body" class="divide-y divide-sky-50 text-sm">
+                                <!-- Diisi via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-sky-100 py-4 mt-8">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-center gap-2 text-center text-xs text-slate-500">
+                <svg class="w-4 h-4 text-sky-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v2H4v-2L12 3zm-6 8.5v7m4-7v7m4-7v7m4-7v7M3 20.5h18"/>
+                </svg>
+                <span><strong>SILIGU</strong> (Sistem Informasi Laporan Inval Guru) &bull; <strong>MIN 3 Tangsel</strong> &bull; Layanan Internal Guru & Tenaga Kependidikan</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LOGIC                                          -->
+    <!-- ========================================================= -->
+    <script>
+        // =======================================================
+        // 1. IN-MEMORY STATE (DATA AWAL)
+        // =======================================================
+        let users = [
+            {
+                id: 'admin',
+                password: 'min3tangsel',
+                name: 'Administrator MIN 3',
+                role: 'admin',
+                mapel: 'Tim Kurikulum & Tata Usaha'
+            },
+            {
+                id: 'guru01',
+                password: '123456',
+                name: 'Hj. Siti Aminah, S.Pd.I',
+                role: 'guru',
+                mapel: 'Wali Kelas 1A'
+            },
+            {
+                id: 'guru02',
+                password: '123456',
+                name: 'Ahmad Fauzi, S.Pd',
+                role: 'guru',
+                mapel: 'Matematika & IPAS'
+            },
+            {
+                id: 'guru03',
+                password: '123456',
+                name: 'Nurul Hidayah, S.Ag',
+                role: 'guru',
+                mapel: "Al-Qur'an Hadits"
+            },
+            {
+                id: 'guru04',
+                password: '123456',
+                name: 'Rahmat Hidayat, S.Pd',
+                role: 'guru',
+                mapel: 'PJOK & Wali Kelas 5B'
+            }
+        ];
+
+        // Tanggal hari ini dalam format YYYY-MM-DD
+        const todayISO = new Date().toISOString().split('T')[0];
+
+        let invalList = [
+            {
+                id: 'INV-001',
+                tanggal: todayISO,
+                jamKe: 'Jam ke 1 - 2 (07.30 - 08.40)',
+                kelas: 'Kelas 4A',
+                mapel: 'Matematika',
+                guruAsliId: 'guru02',
+                guruAsliName: 'Ahmad Fauzi, S.Pd',
+                alasan: 'Dinas Luar / Pelatihan',
+                tugas: 'Siswa mengerjakan latihan soal pecahan di buku paket halaman 45 nomor 1-10 secara mandiri di buku tugas.',
+                guruPenggantiId: null,
+                guruPenggantiName: null,
+                status: 'Menunggu Pengganti'
+            },
+            {
+                id: 'INV-002',
+                tanggal: todayISO,
+                jamKe: 'Jam ke 3 - 4 (08.40 - 09.50)',
+                kelas: 'Kelas 1A',
+                mapel: 'Tematik / Bahasa Indonesia',
+                guruAsliId: 'guru01',
+                guruAsliName: 'Hj. Siti Aminah, S.Pd.I',
+                alasan: 'Sakit',
+                tugas: 'Membaca nyaring cerita bergambar di LKS halaman 12 dan menyalin 5 kosakata baru di buku tulis.',
+                guruPenggantiId: 'guru03',
+                guruPenggantiName: 'Nurul Hidayah, S.Ag',
+                status: 'Terisi'
+            },
+            {
+                id: 'INV-003',
+                tanggal: todayISO,
+                jamKe: 'Jam ke 5 - 6 (10.15 - 11.25)',
+                kelas: 'Kelas 5B',
+                mapel: 'PJOK (Teori di Kelas)',
+                guruAsliId: 'guru04',
+                guruAsliName: 'Rahmat Hidayat, S.Pd',
+                alasan: 'Izin Keperluan Keluarga',
+                tugas: 'Meringkas materi kebugaran jasmani bab 3 di buku catatan, lalu kumpulkan di meja guru.',
+                guruPenggantiId: 'guru02',
+                guruPenggantiName: 'Ahmad Fauzi, S.Pd',
+                status: 'Selesai'
+            }
+        ];
+
+        let currentUser = null;
+        let currentTab = 'jadwal';
+        let currentFilterStatus = 'Semua';
+        let currentSearchQuery = '';
+
+        // =======================================================
+        // 2. UTILITAS UI (TOAST, MODAL, FORMAT TANGGAL, COPY)
+        // =======================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-white border-emerald-200 text-slate-800',
+                error: 'bg-white border-rose-200 text-slate-800',
+                info: 'bg-white border-sky-200 text-slate-800'
+            };
+            const iconColors = {
+                success: 'bg-emerald-100 text-emerald-600',
+                error: 'bg-rose-100 text-rose-600',
+                info: 'bg-sky-100 text-sky-600'
+            };
+            const icons = {
+                success: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />',
+                error: '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />',
+                info: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 p-3.5 rounded-2xl border shadow-lg animate-fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <div class="p-1.5 rounded-xl shrink-0 ${iconColors[type] || iconColors.info}">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        ${icons[type] || icons.info}
+                    </svg>
+                </div>
+                <p class="text-xs sm:text-sm font-medium flex-1">${message}</p>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        function openModal({ title, message, confirmText = 'Ya, Lanjutkan', confirmStyle = 'sky', onConfirm }) {
+            const modal = document.getElementById('custom-modal');
+            const titleEl = document.getElementById('modal-title');
+            const msgEl = document.getElementById('modal-message');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+            const iconWrap = document.getElementById('modal-icon-wrapper');
+
+            if (!modal || !titleEl || !msgEl || !confirmBtn || !cancelBtn || !iconWrap) {
+                console.error('Elemen modal konfirmasi tidak ditemukan di DOM.');
+                return;
+            }
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+            confirmBtn.textContent = confirmText;
+
+            if (confirmStyle === 'danger') {
+                confirmBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-500 hover:bg-rose-600 shadow-sm shadow-rose-200 transition cursor-pointer';
+                iconWrap.className = 'p-2.5 rounded-xl bg-rose-100 text-rose-600 shrink-0';
+                iconWrap.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>';
+            } else {
+                confirmBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-sky-500 hover:bg-sky-600 shadow-sm shadow-sky-200 transition cursor-pointer';
+                iconWrap.className = 'p-2.5 rounded-xl bg-sky-100 text-sky-600 shrink-0';
+                iconWrap.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const closeModal = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                confirmBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = closeModal;
+            confirmBtn.onclick = () => {
+                closeModal();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+        }
+
+        function formatTanggalIndo(isoDate) {
+            try {
+                const dateObj = new Date(isoDate + 'T00:00:00');
+                return dateObj.toLocaleDateString('id-ID', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+            } catch (e) {
+                return isoDate;
+            }
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            try {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-9999px';
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast(successMsg || 'Berhasil disalin ke clipboard!', 'success');
+            } catch (err) {
+                showToast('Gagal menyalin teks.', 'error');
+            }
+        }
+
+        // =======================================================
+        // 3. SISTEM AUTENTIKASI (LOGIN & LOGOUT)
+        // =======================================================
+        // Guard untuk tombol tampilkan/sembunyikan password
+        const togglePasswordBtn = document.getElementById('toggle-password-btn');
+        if (togglePasswordBtn) {
+            togglePasswordBtn.addEventListener('click', () => {
+                const passInput = document.getElementById('login-password');
+                const eyeOpen = document.getElementById('eye-open-icon');
+                const eyeClosed = document.getElementById('eye-closed-icon');
+                if (!passInput) return;
+                const isHidden = passInput.type === 'password';
+                passInput.type = isHidden ? 'text' : 'password';
+                if (eyeOpen && eyeClosed) {
+                    eyeOpen.classList.toggle('hidden', isHidden);
+                    eyeClosed.classList.toggle('hidden', !isHidden);
+                }
+            });
+        }
+
+        // Guard untuk form submit login
+        const loginForm = document.getElementById('login-form');
+        if (loginForm) {
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const userIdInput = document.getElementById('login-userid').value.trim();
+                const passwordInput = document.getElementById('login-password').value;
+                const errorBox = document.getElementById('login-error');
+                const errorText = document.getElementById('login-error-text');
+
+                const foundUser = users.find(
+                    u => u.id.toLowerCase() === userIdInput.toLowerCase() && u.password === passwordInput
+                );
+
+                if (!foundUser) {
+                    errorText.textContent = 'User ID atau Password tidak sesuai. Silakan periksa kembali atau hubungi Admin.';
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+
+                errorBox.classList.add('hidden');
+                currentUser = foundUser;
+                enterApp();
+            });
+        }
+
+        function enterApp() {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+
+            // Update info user di header & banner
+            document.getElementById('nav-user-name').textContent = currentUser.name;
+            document.getElementById('nav-user-role').textContent = currentUser.role === 'admin' ? 'Admin Website' : 'Guru MIN 3';
+            document.getElementById('banner-user-name').textContent = currentUser.name;
+            document.getElementById('banner-user-subtitle').textContent = `${currentUser.mapel} • MIN 3 Kota Tangerang Selatan`;
+
+            // Tanggal hari ini di banner
+            const now = new Date();
+            document.getElementById('current-date-display').textContent = now.toLocaleDateString('id-ID', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            });
+
+            // Tampilkan tab khusus Admin jika role === 'admin'
+            const adminTabBtn = document.getElementById('tab-btn-admin-users');
+            if (currentUser.role === 'admin') {
+                adminTabBtn.classList.remove('hidden');
+            } else {
+                adminTabBtn.classList.add('hidden');
+            }
+
+            // Set tanggal default di form pengajuan
+            document.getElementById('inval-tanggal').value = todayISO;
+
+            switchTab('jadwal');
+            showToast(`Selamat datang, ${currentUser.name}!`, 'success');
+        }
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            openModal({
+                title: 'Keluar dari Aplikasi?',
+                message: 'Anda akan keluar dari sesi saat ini dan perlu memasukkan User ID & Password lagi untuk masuk.',
+                confirmText: 'Ya, Keluar',
+                confirmStyle: 'danger',
+                onConfirm: () => {
+                    currentUser = null;
+                    document.getElementById('login-form').reset();
+                    document.getElementById('app-view').classList.add('hidden');
+                    document.getElementById('login-view').classList.remove('hidden');
+                    showToast('Anda telah keluar dengan aman.', 'info');
+                }
+            });
+        });
+
+        // =======================================================
+        // 4. NAVIGASI TAB
+        // =======================================================
+        function switchTab(tabName) {
+            if (tabName === 'admin-users' && currentUser?.role !== 'admin') return;
+            currentTab = tabName;
+
+            // Sembunyikan semua konten tab
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const activeContent = document.getElementById(`tab-content-${tabName}`);
+            if (activeContent) activeContent.classList.remove('hidden');
+
+            // Atur gaya tombol tab aktif
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-sky-500', 'text-white', 'shadow-sm', 'shadow-sky-200');
+                btn.classList.add('text-slate-600', 'hover:bg-sky-100/70', 'hover:text-sky-700');
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-sky-100/70', 'hover:text-sky-700');
+                activeBtn.classList.add('bg-sky-500', 'text-white', 'shadow-sm', 'shadow-sky-200');
+            }
+
+            // Render data sesuai tab
+            if (tabName === 'jadwal') renderInvalList();
+            if (tabName === 'rekap') renderRekapTable();
+            if (tabName === 'admin-users') renderAdminUsersTable();
+        }
+
+        // =======================================================
+        // 5. RENDER & KELOLA JADWAL INVAL
+        // =======================================================
+        function setFilterStatus(status) {
+            currentFilterStatus = status;
+            updateFilterButtonsUI();
+            renderInvalList();
+        }
+
+        function updateFilterButtonsUI() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const isMatch = btn.getAttribute('data-filter') === currentFilterStatus;
+                if (isMatch) {
+                    btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white shadow-xs transition cursor-pointer';
+                } else {
+                    btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100 transition cursor-pointer';
+                }
+            });
+        }
+
+        document.getElementById('search-inval').addEventListener('input', (e) => {
+            currentSearchQuery = e.target.value.toLowerCase().trim();
+            renderInvalList();
+        });
+
+        function renderInvalList() {
+            updateFilterButtonsUI();
+
+            // Update Statistik
+            document.getElementById('stat-total').textContent = invalList.length;
+            document.getElementById('stat-menunggu').textContent = invalList.filter(i => i.status === 'Menunggu Pengganti').length;
+            document.getElementById('stat-terisi').textContent = invalList.filter(i => i.status === 'Terisi').length;
+            document.getElementById('stat-selesai').textContent = invalList.filter(i => i.status === 'Selesai').length;
+
+            // Filter data
+            const filtered = invalList.filter(item => {
+                const matchStatus = currentFilterStatus === 'Semua' || item.status === currentFilterStatus;
+                const searchStr = `${item.kelas} ${item.mapel} ${item.guruAsliName} ${item.guruPenggantiName || ''} ${item.alasan}`.toLowerCase();
+                const matchSearch = !currentSearchQuery || searchStr.includes(currentSearchQuery);
+                return matchStatus && matchSearch;
+            });
+
+            const container = document.getElementById('inval-list-container');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-sky-100 p-10 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-400 flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">Tidak ada jadwal inval ditemukan</p>
+                        <p class="text-xs text-slate-500 mt-1">Coba ubah filter pencarian atau buat pengajuan inval baru.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                let badgeClass = 'bg-amber-100 text-amber-700 border-amber-200';
+                if (item.status === 'Terisi') badgeClass = 'bg-sky-100 text-sky-700 border-sky-200';
+                if (item.status === 'Selesai') badgeClass = 'bg-emerald-100 text-emerald-700 border-emerald-200';
+
+                // Tombol aksi kontekstual
+                let actionButtons = '';
+                if (item.status === 'Menunggu Pengganti') {
+                    if (currentUser.role === 'guru' && item.guruAsliId !== currentUser.id) {
+                        actionButtons += `
+                            <button onclick="ambilInval('${item.id}')"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+                                Ambil Inval Ini
+                            </button>
+                        `;
+                    } else if (item.guruAsliId === currentUser.id) {
+                        actionButtons += `
+                            <span class="text-xs text-amber-600 font-medium italic">Menunggu rekan guru mengambil...</span>
+                        `;
+                    }
+                } else if (item.status === 'Terisi') {
+                    if (item.guruPenggantiId === currentUser.id || currentUser.role === 'admin') {
+                        actionButtons += `
+                            <button onclick="selesaikanInval('${item.id}')"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+                                Tandai Selesai
+                            </button>
+                        `;
+                    }
+                }
+
+                // Tombol Hapus untuk Admin atau pemilik/pembuat pengajuan yang masih menunggu
+                if (currentUser.role === 'admin' || ((item.guruAsliId === currentUser.id || item.createdById === currentUser.id) && item.status === 'Menunggu Pengganti')) {
+                    actionButtons += `
+                        <button onclick="hapusInval('${item.id}')" title="Hapus Jadwal"
+                            class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition cursor-pointer">
+                            Hapus
+                        </button>
+                    `;
+                }
+
+                return `
+                    <article class="bg-white rounded-2xl border border-sky-100 shadow-xs hover:shadow-md hover:border-sky-200 transition p-5 flex flex-col justify-between gap-4">
+                        <div>
+                            <!-- Baris Atas: Kelas, Mapel & Status -->
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div>
+                                    <span class="inline-block text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-100 mb-1.5">
+                                        ${item.kelas}
+                                    </span>
+                                    <h4 class="text-base font-bold text-slate-800">${item.mapel}</h4>
+                                </div>
+                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full border shrink-0 ${badgeClass}">
+                                    ${item.status}
+                                </span>
+                            </div>
+
+                            <!-- Info Waktu & Guru -->
+                            <div class="space-y-1.5 text-xs text-slate-600 bg-sky-50/50 rounded-xl p-3 border border-sky-100/60">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-sky-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                    <span>${formatTanggalIndo(item.tanggal)} &bull; <strong>${item.jamKe}</strong></span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-sky-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                    <span>Guru Berhalangan: <strong class="text-slate-800">${item.guruAsliName}</strong> (${item.alasan})</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>Guru Pengganti: <strong class="${item.guruPenggantiName ? 'text-emerald-700' : 'text-amber-600'}">${item.guruPenggantiName || 'Belum ada pengganti'}</strong></span>
+                                </div>
+                            </div>
+
+                            <!-- Catatan Tugas -->
+                            <div class="mt-3">
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Materi / Tugas Siswa:</p>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                    ${item.tugas}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Aksi Bawah -->
+                        ${actionButtons ? `<div class="pt-3 border-t border-sky-50 flex items-center gap-2">${actionButtons}</div>` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function ambilInval(invalId) {
+            const target = invalList.find(i => i.id === invalId);
+            if (!target) return;
+
+            openModal({
+                title: 'Ambil Tugas Inval?',
+                message: `Anda akan menggantikan ${target.guruAsliName} di ${target.kelas} (${target.mapel}) pada ${target.jamKe}.`,
+                confirmText: 'Ya, Saya Siap Menggantikan',
+                onConfirm: () => {
+                    target.guruPenggantiId = currentUser.id;
+                    target.guruPenggantiName = currentUser.name;
+                    target.status = 'Terisi';
+                    renderInvalList();
+                    showToast(`Terima kasih! Anda tercatat sebagai guru inval di ${target.kelas}.`, 'success');
+                }
+            });
+        }
+
+        function selesaikanInval(invalId) {
+            const target = invalList.find(i => i.id === invalId);
+            if (!target) return;
+
+            openModal({
+                title: 'Tandai Inval Selesai?',
+                message: `Konfirmasi bahwa kegiatan mengajar inval di ${target.kelas} (${target.mapel}) telah selesai dilaksanakan.`,
+                confirmText: 'Ya, Selesai',
+                onConfirm: () => {
+                    target.status = 'Selesai';
+                    renderInvalList();
+                    showToast('Status inval diperbarui menjadi Selesai.', 'success');
+                }
+            });
+        }
+
+        function hapusInval(invalId) {
+            openModal({
+                title: 'Hapus Jadwal Inval?',
+                message: 'Data pengajuan inval ini akan dihapus dari daftar.',
+                confirmText: 'Hapus',
+                confirmStyle: 'danger',
+                onConfirm: () => {
+                    invalList = invalList.filter(i => i.id !== invalId);
+                    renderInvalList();
+                    showToast('Jadwal inval telah dihapus.', 'info');
+                }
+            });
+        }
+
+        // =======================================================
+        // 6. FORM PENGAJUAN INVAL BARU
+        // =======================================================
+        document.getElementById('ajukan-inval-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const guruAsliName = document.getElementById('inval-guru-asli').value.trim();
+            const kelas = document.getElementById('inval-kelas').value.trim();
+
+            if (!guruAsliName) {
+                showToast('Mohon tulis nama guru yang berhalangan hadir.', 'error');
+                return;
+            }
+            if (!kelas) {
+                showToast('Mohon tulis nama kelas.', 'error');
+                return;
+            }
+
+            // Cocokkan nama guru dengan akun terdaftar bila sama persis
+            const matchedGuru = users.find(u => u.name.toLowerCase() === guruAsliName.toLowerCase());
+            const guruAsliId = matchedGuru ? matchedGuru.id : (currentUser.role === 'guru' ? currentUser.id : null);
+
+            const newInval = {
+                id: 'INV-' + Date.now().toString().slice(-4),
+                tanggal: document.getElementById('inval-tanggal').value,
+                jamKe: document.getElementById('inval-jam').value.trim(),
+                kelas,
+                mapel: document.getElementById('inval-mapel').value.trim(),
+                guruAsliId,
+                guruAsliName,
+                createdById: currentUser.id,
+                alasan: document.getElementById('inval-alasan').value,
+                tugas: document.getElementById('inval-tugas').value.trim(),
+                guruPenggantiId: null,
+                guruPenggantiName: null,
+                status: 'Menunggu Pengganti'
+            };
+
+            invalList.unshift(newInval);
+            e.target.reset();
+            document.getElementById('inval-tanggal').value = todayISO;
+
+            switchTab('jadwal');
+            showToast('Pengajuan inval berhasil dipublikasikan!', 'success');
+        });
+
+        // =======================================================
+        // 7. REKAPITULASI INVAL
+        // =======================================================
+        function renderRekapTable() {
+            const tbody = document.getElementById('rekap-table-body');
+            const guruList = users.filter(u => u.role === 'guru');
+
+            if (guruList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-500">Belum ada data guru.</td></tr>';
+                return;
+            }
+
+            const rows = guruList.map((guru, index) => {
+                const terisi = invalList.filter(i => i.guruPenggantiId === guru.id && i.status === 'Terisi').length;
+                const selesai = invalList.filter(i => i.guruPenggantiId === guru.id && i.status === 'Selesai').length;
+                const total = terisi + selesai;
+
+                return `
+                    <tr class="hover:bg-sky-50/40 transition">
+                        <td class="py-3.5 px-5 text-slate-500">${index + 1}</td>
+                        <td class="py-3.5 px-5 font-semibold text-slate-800">${guru.name}</td>
+                        <td class="py-3.5 px-5 text-slate-600">${guru.mapel}</td>
+                        <td class="py-3.5 px-5 text-center">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-700">${terisi}</span>
+                        </td>
+                        <td class="py-3.5 px-5 text-center">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">${selesai}</span>
+                        </td>
+                        <td class="py-3.5 px-5 text-center font-bold text-slate-800">${total}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = rows.join('');
+        }
+
+        // =======================================================
+        // 8. KELOLA AKUN GURU (KHUSUS ADMIN)
+        // =======================================================
+        function generateRandomPassword() {
+            const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+            let pass = 'min3-';
+            for (let i = 0; i < 4; i++) {
+                pass += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('new-user-pass').value = pass;
+        }
+
+        document.getElementById('create-user-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('new-user-name').value.trim();
+            const mapel = document.getElementById('new-user-mapel').value.trim();
+            const id = document.getElementById('new-user-id').value.trim().toLowerCase().replace(/\s+/g, '');
+            const password = document.getElementById('new-user-pass').value.trim();
+
+            if (users.some(u => u.id.toLowerCase() === id)) {
+                showToast(`User ID "${id}" sudah digunakan. Pilih ID lain.`, 'error');
+                return;
+            }
+
+            users.push({
+                id,
+                password,
+                name,
+                role: 'guru',
+                mapel
+            });
+
+            e.target.reset();
+            renderAdminUsersTable();
+            showToast(`Akun guru "${name}" berhasil dibuat!`, 'success');
+        });
+
+        function renderAdminUsersTable() {
+            const tbody = document.getElementById('admin-users-table-body');
+            tbody.innerHTML = users.map(u => {
+                const isAdmin = u.role === 'admin';
+                return `
+                    <tr class="hover:bg-sky-50/40 transition">
+                        <td class="py-3.5 px-5">
+                            <p class="font-semibold text-slate-800">${u.name}</p>
+                            <p class="text-xs text-slate-500">${u.mapel}</p>
+                        </td>
+                        <td class="py-3.5 px-5">
+                            <code class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 font-semibold text-xs border border-sky-100">${u.id}</code>
+                        </td>
+                        <td class="py-3.5 px-5">
+                            <code class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs">${u.password}</code>
+                        </td>
+                        <td class="py-3.5 px-5">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${isAdmin ? 'bg-indigo-100 text-indigo-700' : 'bg-sky-100 text-sky-700'}">
+                                ${isAdmin ? 'Admin' : 'Guru'}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-5 text-right whitespace-nowrap space-x-1.5">
+                            <button onclick="salinKredensial('${u.id}')"
+                                class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-700 text-xs font-semibold transition cursor-pointer">
+                                Salin Akses
+                            </button>
+                            ${!isAdmin ? `
+                                <button onclick="resetPasswordGuru('${u.id}')"
+                                    class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition cursor-pointer">
+                                    Reset Pass
+                                </button>
+                                <button onclick="hapusAkunGuru('${u.id}')"
+                                    class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition cursor-pointer">
+                                    Hapus
+                                </button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function salinKredensial(userId) {
+            const u = users.find(user => user.id === userId);
+            if (!u) return;
+            const pesan = `Assalamu'alaikum Bapak/Ibu ${u.name}.\nBerikut akses login SILIGU (Sistem Informasi Laporan Inval Guru) MIN 3 Tangsel:\n\nUser ID: ${u.id}\nPassword: ${u.password}\n\nMohon dijaga kerahasiaannya. Terima kasih.`;
+            copyTextToClipboard(pesan, `Kredensial ${u.name} disalin! Siap ditempel ke WhatsApp.`);
+        }
+
+        function resetPasswordGuru(userId) {
+            const u = users.find(user => user.id === userId);
+            if (!u) return;
+            const newPass = 'min3-' + Math.floor(1000 + Math.random() * 9000);
+            openModal({
+                title: 'Reset Password Guru?',
+                message: `Password untuk ${u.name} (ID: ${u.id}) akan diubah secara otomatis menjadi: ${newPass}`,
+                confirmText: 'Ya, Reset Password',
+                onConfirm: () => {
+                    u.password = newPass;
+                    renderAdminUsersTable();
+                    showToast(`Password ${u.name} berhasil direset menjadi ${newPass}.`, 'success');
+                }
+            });
+        }
+
+        function hapusAkunGuru(userId) {
+            const u = users.find(user => user.id === userId);
+            if (!u) return;
+            openModal({
+                title: 'Hapus Akun Guru?',
+                message: `Akun ${u.name} (ID: ${u.id}) tidak akan bisa lagi masuk ke website SILIGU MIN 3 Tangsel.`,
+                confirmText: 'Ya, Hapus Akun',
+                confirmStyle: 'danger',
+                onConfirm: () => {
+                    users = users.filter(user => user.id !== userId);
+                    renderAdminUsersTable();
+                    showToast(`Akun ${u.name} telah dihapus.`, 'info');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
